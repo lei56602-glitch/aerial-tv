@@ -107,6 +107,11 @@ jobs:
           name: aerial-tv-localsend-debug-apks
           path: apks
 
+      - name: Verify downloaded APK files
+        run: |
+          find apks -type f -name '*.apk' -print
+          test "$(find apks -type f -name '*.apk' | wc -l)" -ge 2
+
       - name: Publish APKs to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -120,4 +125,4 @@ jobs:
             Commit: `${{ github.sha }}`
 
             This is a test build, not a verified stable release. Please validate on an Android TV device before treating it as production-ready.
-          files: apks/*.apk
+          files: apks/**/*.apk

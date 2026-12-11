@@ -12,6 +12,7 @@ on:
   push:
     branches:
       - "feature/localsend-integration"
+      - "fix/localsend-tv-remote-layout"
     paths:
       - ".gitmodules"
       - "docs/LOCALSEND_INTEGRATION.md"
@@ -96,7 +97,7 @@ jobs:
           retention-days: 90
 
   publish-prerelease:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+    if: (github.event_name == 'workflow_dispatch' && inputs.publish_release) || (github.event_name == 'push' && github.ref == 'refs/heads/fix/localsend-tv-remote-layout' && contains(github.event.head_commit.message, '[publish-apk]'))
     needs: build-rust-core
     runs-on: ubuntu-latest
     steps:
@@ -114,9 +115,9 @@ jobs:
           prerelease: true
           generate_release_notes: true
           body: |
-            Automated Android debug build from branch ` ${{ github.ref_name }} `.
+            Automated Android debug build from branch `${{ github.ref_name }}`.
 
-            Commit: ` ${{ github.sha }} `
+            Commit: `${{ github.sha }}`
 
             This is a test build, not a verified stable release. Please validate on an Android TV device before treating it as production-ready.
           files: apks/*.apk
